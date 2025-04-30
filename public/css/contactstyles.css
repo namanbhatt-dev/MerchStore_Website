@@ -1,0 +1,63 @@
+.form-wrapper {
+    background: #111;
+    padding: 1rem;
+    border-radius: 5px;
+}
+
+.form-field {
+    margin-bottom: 1rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--accent-metallic);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-primary);
+}
+
+
+input[type="submit"] {
+    background-color: var(--accent-metallic);
+    color: var(--primary-dark);
+    border: none;
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.required {
+    color: red;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.breadcrumbs {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem 0;
+}
+
+.breadcrumbs li {
+    display: inline;
+    margin-right: 0.5rem;
+}
+
+.breadcrumbs a {
+    text-decoration: none;
+    color: var(--accent-gold);
+}
+
+h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}

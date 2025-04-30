@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Merch Store</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Cinzel+Decorative&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/indexstyles.css">
+</head>
+<body>
+  <div id="loadingOverlay" class="loading-overlay">
+    <video autoplay muted playsinline id="loadingVideo">
+      <source id="videoSource" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+
+  <button id="menuToggle" class="btn btn-dark custom-btn" style="position: fixed; top: 20px; left: 20px; z-index: 1000;">
+    ☰ Menu
+  </button>
+  
+  <div id="sideMenu">
+      <div class="menu-header p-3 d-flex justify-content-between align-items-center">
+          <h4>Filter Products</h4>
+          <button id="closeMenu" class="btn btn-link p-0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+              </svg>
+          </button>
+      </div>
+      <div id="menuItems" class="p-3">
+      </div>
+      <div class="menu-footer p-3">
+          <div class="menu-item" onclick="window.location.href='/contact.html'">
+              Contact Us
+          </div>
+      </div>
+  </div>
+  <div class="auth-container">
+    <button id="searchToggle" class="btn btn-outline-dark custom-btn mr-2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+      </svg>
+    </button>
+    <div class="dropdown">
+        <button id="profileToggle" class="btn btn-outline-dark custom-btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person" viewBox="0 0 16 16">
+                <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 1a4 4 0 0 0-4 4v1h8v-1a4 4 0 0 0-4-4z"/>
+            </svg>
+        </button>
+        <div class="dropdown-menu" aria-labelledby="profileToggle">
+          <div id="welcomeMessage" class="dropdown-item-text px-3 py-2 small"></div>
+          <div class="dropdown-divider"></div>
+            <a href="/login" id="loginLink" class="dropdown-item">Login</a>
+            <a href="/logout" id="logoutLink" class="dropdown-item" style="display: none;">Logout</a>
+            <a href="/admin" id="adminLink" class="dropdown-item" style="display: none;">Admin</a>
+            <a href="#" id="ordersLink" class="dropdown-item" style="display: none;" onclick="event.preventDefault(); showOrders()">Orders</a>
+            <a href="#" id="notificationsLink" class="dropdown-item" style="display: none;" onclick="event.preventDefault(); showNotifications()">Notifications</a>
+            <a href="#" id="historyLink" class="dropdown-item" style="display: none;" onclick="showBrowsingHistory()">Browsing History</a>
+        </div>
+    </div>
+    <div class="cart-wrapper">
+        <button id="cartToggle" class="btn btn-outline-dark custom-btn" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
+                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+            </svg> Cart
+        </button>
+        <div id="cart">
+            <h4 class="mb-3">Your Cart</h4>
+            <div id="cartItems"></div>
+            <button onclick="checkout()" class="btn btn-dark btn-block mt-3">Checkout</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+      <div class="col-12 text-center">
+        <a href="/" onclick="window.location.reload(true)" style="text-decoration: none; display: inline-block;">
+          <img id="logo" src="/images/logo.jpg" alt="Merch Store Logo" class="mx-auto d-block" />
+          <h2 class="brand-name">CURSED TOJI CLOTHING</h2>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-container">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <input type="text" id="searchInput" class="form-control search-bar" 
+                 placeholder="Search products..." autocomplete="off">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="searchSuggestions" class="search-suggestions"></div>
+
+<div class="banner reveal">
+  <div class="swiper popular-products-container">
+    <div class="swiper-wrapper">
+    </div>
+    <div class="swiper-button-next"></div>
+    <div class="swiper-button-prev"></div>
+  </div>
+</div>
+  
+  <div class="container-fluid px-0"> 
+    <div class="py-3">
+      <div class="container">
+        <div class="row">
+          <div class="col-12">
+            <div class="d-flex align-items-center">
+              <div class="dropdown mr-auto">
+                <button class="btn custom-btn1 dropdown-toggle" type="button" id="categoriesDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  Categories
+                </button>
+                <div class="dropdown-menu" id="categoriesMenu" aria-labelledby="categoriesDropdown">
+                </div>
+              </div>
+              <button class="btn custom-btn1" onclick="filterByType('')">Shop All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="cart" style="display: none;">
+      <h4 class="mb-3">Your Cart</h4>
+      <div id="cartItems"></div>
+      <button onclick="checkout()" class="btn btn-dark btn-block mt-3">Checkout</button>
+    </div>
+    
+    <div id="productsContainer">
+      <!-- Products will be dynamically loaded here -->
+    </div>
+  </div>
+
+    <button id="chatToggleBtn" class="btn btn-primary" style="
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    background-color: #0956a3;
+    color: white;
+    font-size: 24px;
+    ">
+    💬
+    </button>
+
+    <div id="chatBox" style="
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 300px;
+    max-height: 400px;
+    background: rgb(0, 0, 0);
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 10px;
+    display: none;
+    flex-direction: column;
+    z-index: 1000;
+    ">
+    <div style="font-weight: bold; margin-bottom: 10px;">🤖 Chat with us</div>
+    <div id="chatMessages" style="flex: 1; overflow-y: auto; max-height: 250px; font-size: 14px; margin-bottom: 10px;"></div>
+    <input type="text" id="chatInput" placeholder="Ask something..." class="form-control">
+    </div>
+
+  <footer class="footer reveal">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="row">
+                    <div class="col-lg-4 col-12">
+                        <a href="/"><img src="/images/logo.jpg" alt="CURSED TOJI CLOTHING" class="footer-logo"></a>
+                        <address>
+                            666 Shadow Street,<br>
+                            Dark City, DC 13131,<br>
+                            United States
+                        </address>
+                    </div>
+                    <div class="col-lg-4 col-6">
+                        <ul class="footer-nav">
+                          <li><a href="#" onclick="filterByType(''); return false;">Shop</a></li>
+                            <li><a href="/about.html">About Us</a></li>
+                            <li><a href="/contact.html">Contact Us</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-4 col-6">
+                        <p><strong>Telephone</strong><br><a href="tel:+11234567890">(123) 456-7890</a></p>
+                        <p><strong>Toll-free</strong><br><a href="tel:+18001234567">(800) 123-4567</a></p>
+                        <p><strong>Email</strong><br><a href="mailto:info@cursedtoji.com">info@cursedtoji.com</a></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-12">
+                <h3>Subscribe to our newsletter</h3>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Your email address" required>
+                    <button type="submit">Subscribe</button>
+                </form>
+                <h3>Follow us</h3>
+                <ul class="social-media">
+                    <li><a href="https://facebook.com" target="_blank"><i class="bi bi-facebook"></i></a></li>
+                    <li><a href="https://instagram.com" target="_blank"><i class="bi bi-instagram"></i></a></li>
+                    <li><a href="https://twitter.com" target="_blank"><i class="bi bi-twitter"></i></a></li>
+                    <li><a href="https://linkedin.com" target="_blank"><i class="bi bi-linkedin"></i></a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-lg-6 text-center text-lg-left">
+                    <p>© 2025 CURSED TOJI CLOTHING All Rights Reserved.</p>
+                </div>
+                <div class="col-12 col-lg-6 text-center text-lg-right">
+                    <a href="/privacy-policy.html">Privacy Policy</a> | <a href="/terms-conditions.html">Terms & Conditions</a> | <a href="/disclaimer.html">Disclaimer</a> | <a href="https://www.google.com/maps/search/?api=1&query=451+W+Main St,+Middletown,+PA +17057" target="_blank">Map</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+  
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+
+  <script src="js/index.js"></script>
+
+  <div class="modal fade" id="notificationsModal" tabindex="-1" role="dialog" aria-labelledby="notificationsModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h7 class="modal-title" id="notificationsModalLabel">Notifications</h7>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="notificationsList">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+  </div>
+</body>
+</html>

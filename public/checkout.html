@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout - Merch Store</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Cinzel+Decorative&display=swap" rel="stylesheet">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://js.stripe.com/v3/"></script>
+  <link rel="stylesheet" href="css/indexstyles.css">
+  <style>
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .cart-item {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      color: #ffffff;
+    }
+    .btn-primary {
+      background: linear-gradient(45deg, #A9A9A9, #ffffff);
+      border: none;
+      color: #000000;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(45deg, #ffffff, #A9A9A9);
+    }
+    .card.bg-dark {
+      background-color: #000000 !important;
+      border: 1px solid #555;
+    }
+    .form-control {
+      background-color: #000000;
+      color: #fff;
+      border-color: #555;
+    }
+    .form-control:focus {
+      background-color: #000000;
+      color: #fff;
+      border-color: #777;
+    }
+    .order-summary .list-group-item {
+      background-color: transparent;
+      border: none;
+      color: #ffffff;
+    }
+    .list-group-item {
+      font-weight: bold;
+      color: black;
+    }
+    #addressForm {
+      color: #000000;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #555;
+    }
+    .footer {
+      background-color: var(--primary-dark);
+      color: var(--text-primary);
+      padding-top: 3rem;
+    }
+    .footer-logo {
+      height: 60px;
+      margin-bottom: 1rem;
+    }
+    .footer-nav {
+      list-style: none;
+      padding: 0;
+    }
+    .footer-nav li {
+      margin-bottom: 0.5rem;
+    }
+    .footer-nav a {
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .footer-nav a:hover {
+      color: var(--accent-gold);
+    }
+    .newsletter-form {
+      display: flex;
+      margin-bottom: 2rem;
+    }
+    .newsletter-form input {
+      flex: 1;
+      padding: 0.5rem;
+      border: 1px solid var(--accent-metallic);
+      border-radius: 4px 0 0 4px;
+      background: transparent;
+      color: var(--text-primary);
+    }
+    .newsletter-form button {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--accent-metallic);
+      border-left: none;
+      border-radius: 0 4px 4px 0;
+      background: var(--accent-metallic);
+      color: var(--primary-dark);
+      cursor: pointer;
+    }
+    .social-media {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      gap: 1rem;
+    }
+    .social-media a {
+      color: var(--text-primary);
+      font-size: 1.5rem;
+    }
+    .social-media a:hover {
+      color: var(--accent-gold);
+    }
+    .footer-bottom {
+      background-color: #111;
+      padding: 1rem 0;
+      font-size: 0.9rem;
+    }
+    .footer-bottom a {
+      color: var(--text-primary);
+      text-decoration: none;
+      margin: 0 0.5rem;
+    }
+    .footer-bottom a:hover {
+      color: var(--accent-gold);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="row">
+      <div class="col-12 text-center">
+        <a href="/" style="text-decoration: none; display: inline-block;">
+          <img id="logo" src="/images/logo.jpg" alt="CURSED TOJI CLOTHING Logo" class="mx-auto d-block" />
+          <h2 class="brand-name">CURSED TOJI CLOTHING</h2>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="row">
+      <div class="col-md-8">
+        <header class="mb-4">
+          <h1>Your Bag</h1>
+          <p>Items in your bag are not reserved — check out now to make them yours.</p>
+        </header>
+        <div id="cartItems" class="mb-4"></div>
+        <form id="addressForm" class="background-color text-white p-3 rounded">
+          <h3>Delivery Address</h3>
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" class="form-control" id="name" required>
+          </div>
+          <div class="form-group">
+            <label for="address">Address</label>
+            <textarea class="form-control" id="address" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" class="form-control" id="city" required>
+          </div>
+          <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" class="form-control" id="state" required>
+          </div>
+          <div class="form-group">
+            <label for="zip">Zip Code</label>
+            <input type="text" class="form-control" id="zip" required>
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="text" class="form-control" id="phone" required>
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <div>
+              <input type="radio" id="razorpay" name="payment_method" value="razorpay" checked>
+              <label for="razorpay">Razorpay</label>
+            </div>
+            <div>
+              <input type="radio" id="stripe" name="payment_method" value="stripe">
+              <label for="stripe">Stripe (Test)</label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Checkout</button>
+        </form>
+      </div>
+      <div class="col-md-4">
+        <div id="orderSummary" class="mb-4"></div>
+        <div class="mt-3">
+          <p>Accepted payment methods: Razorpay, Stripe</p>
+          <p><small>Secure payment | Fast delivery within 3-5 days</small></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="row">
+                    <div class="col-lg-4 col-12">
+                        <a href="/"><img src="/images/logo.jpg" alt="CURSED TOJI CLOTHING" class="footer-logo"></a>
+                        <address>
+                            666 Shadow Street,<br>
+                            Dark City, DC 13131,<br>
+                            United States
+                        </address>
+                    </div>
+                    <div class="col-lg-4 col-6">
+                        <ul class="footer-nav">
+                          <li><a href="#" onclick="filterByType(''); return false;">Shop</a></li>
+                            <li><a href="/about.html">About Us</a></li>
+                            <li><a href="/contact.html">Contact Us</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-4 col-6">
+                        <p><strong>Telephone</strong><br><a href="tel:+11234567890">(123) 456-7890</a></p>
+                        <p><strong>Toll-free</strong><br><a href="tel:+18001234567">(800) 123-4567</a></p>
+                        <p><strong>Email</strong><br><a href="mailto:info@cursedtoji.com">info@cursedtoji.com</a></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-12">
+                <h3>Subscribe to our newsletter</h3>
+                <form class="newsletter-form">
+                    <input type="email" placeholder="Your email address" required>
+                    <button type="submit">Subscribe</button>
+                </form>
+                <h3>Follow us</h3>
+                <ul class="social-media">
+                    <li><a href="https://facebook.com" target="_blank"><i class="bi bi-facebook"></i></a></li>
+                    <li><a href="https://instagram.com" target="_blank"><i class="bi bi-instagram"></i></a></li>
+                    <li><a href="https://twitter.com" target="_blank"><i class="bi bi-twitter"></i></a></li>
+                    <li><a href="https://linkedin.com" target="_blank"><i class="bi bi-linkedin"></i></a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-lg-6 text-center text-lg-left">
+                    <p>© 2025 CURSED TOJI CLOTHING All Rights Reserved.</p>
+                </div>
+                <div class="col-12 col-lg-6 text-center text-lg-right">
+                    <a href="/privacy-policy.html">Privacy Policy</a> | <a href="/terms-conditions.html">Terms & Conditions</a> | <a href="/disclaimer.html">Disclaimer</a> | <a href="https://www.google.com/maps/search/?api=1&query=451+W+Main St,+Middletown,+PA +17057" target="_blank">Map</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    fetch('/api/cart', { credentials: 'include' })
+      .then(response => response.json())
+      .then(cart => {
+        let subtotal = 0;
+        let totalItems = 0;
+        let html = '<h3>Cart Items</h3>';
+        if (cart.length === 0) {
+          html += '<p>Your cart is empty.</p>';
+        } else {
+          cart.forEach(item => {
+            const itemTotal = item.original_price * item.quantity;
+            subtotal += itemTotal;
+            totalItems += parseInt(item.quantity);
+            html += `
+              <div class="card bg-dark text-white mb-3">
+                <div class="row no-gutters">
+                  <div class="col-md-4">
+                    <img src="${item.image_url || 'https://via.placeholder.com/150'}" class="card-img" alt="${item.name}">
+                  </div>
+                  <div class="col-md-8">
+                    <div class="card-body">
+                      <h5 class="card-title">${item.name}</h5>
+                      <p class="card-text">Color: ${item.color || 'N/A'}</p>
+                      <p class="card-text">Size: ${item.size || 'N/A'}</p>
+                      <p class="card-text">Price: $${item.original_price} x ${item.quantity} = $${itemTotal.toFixed(2)}</p>
+                      <div class="form-group">
+                        <label for="quantity-${item.id}">Qty:</label>
+                        <select class="form-control quantity-select" data-item-id="${item.id}">
+                          ${[...Array(15).keys()].map(i => `<option value="${i+1}" ${item.quantity === i+1 ? 'selected' : ''}>${i+1}</option>`).join('')}
+                        </select>
+                      </div>
+                      <button class="btn btn-danger remove-button" data-item-id="${item.id}">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+        }
+        document.getElementById('cartItems').innerHTML = html;
+
+        const tax = subtotal * 0.10;
+        const shipping = 5.00;
+        const total = subtotal + tax + shipping;
+
+        document.getElementById('orderSummary').innerHTML = `
+          <div class="card bg-dark text-white">
+            <div class="card-body">
+              <h5 class="card-title">Order Summary</h5>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item">${totalItems} item(s): $${subtotal.toFixed(2)}</li>
+                <li class="list-group-item">Tax (10%): $${tax.toFixed(2)}</li>
+                <li class="list-group-item">Shipping: $${shipping.toFixed(2)}</li>
+                <li class="list-group-item"><strong>Total: $${total.toFixed(2)}</strong></li>
+              </ul>
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll('.quantity-select').forEach(select => {
+          select.addEventListener('change', function() {
+            const itemId = this.getAttribute('data-item-id');
+            const newQuantity = this.value;
+            fetch(`/api/cart/update/${itemId}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ quantity: newQuantity }),
+              credentials: 'include',
+            }).then(() => location.reload());
+          });
+        });
+
+        document.querySelectorAll('.remove-button').forEach(button => {
+          button.addEventListener('click', function() {
+            const itemId = this.getAttribute('data-item-id');
+            fetch(`/api/cart/remove/${itemId}`, {
+              method: 'DELETE',
+              credentials: 'include',
+            }).then(() => location.reload());
+          });
+        });
+      })
+      .catch(error => console.error('Error fetching cart:', error));
+
+    document.getElementById('addressForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+      const address = {
+        name: document.getElementById('name').value,
+        address: document.getElementById('address').value,
+        city: document.getElementById('city').value,
+        state: document.getElementById('state').value,
+        zip: document.getElementById('zip').value,
+        phone: document.getElementById('phone').value,
+      };
+
+      fetch('/create-pending-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delivery_address: address, payment_method: paymentMethod }),
+        credentials: 'include',
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.error) {
+            alert(data.error);
+            return;
+          }
+          if (data.payment_method === 'razorpay') {
+            const options = {
+              key: 'YOUR_RAZORPAY_KEY_ID',
+              amount: data.total * 100,
+              currency: 'INR',
+              name: 'Merch Store',
+              description: 'Order Payment',
+              order_id: data.razorpay_order_id,
+              handler: function (response) {
+                fetch('/confirm-order', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    order_id: data.order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                  }),
+                  credentials: 'include',
+                })
+                  .then(res => res.json())
+                  .then(result => {
+                    if (result.success) {
+                      alert('Payment successful!');
+                      window.location.href = '/orders1';
+                    } else {
+                      alert('Payment verification failed');
+                    }
+                  });
+              },
+              prefill: {
+                name: address.name,
+                contact: address.phone,
+              },
+              theme: {
+                color: '#A9A9A9',
+              },
+            };
+            const rzp = new Razorpay(options);
+            rzp.open();
+          } else if (data.payment_method === 'stripe') {
+            const stripe = Stripe('pk_test_51RIJiYFlxlok7LDvHTDIcho6II6g1HNZINFr9aj6YrBjAozwMmkFRg5BnYJbK9SXYThBvDtLVA0g454CxMq0Lgwj00jsiPqmRG');
+            stripe.redirectToCheckout({
+              sessionId: data.session_id
+            }).then(function (result) {
+              if (result.error) {
+                alert(result.error.message);
+              }
+            });
+          }
+        })
+        .catch(error => console.error('Error creating order:', error));
+    });
+  </script>
+</body>
+</html>

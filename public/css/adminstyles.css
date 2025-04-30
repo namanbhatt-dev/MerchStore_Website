@@ -1,0 +1,60 @@
+body {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  .product-list {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .product-item {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    padding: 1.5rem;
+    border-radius: 8px;
+    transition: transform 0.2s;
+  }
+  .product-item:hover {
+    transform: translateY(-2px);
+  }
+  .custom-btn {
+    border: 1px solid #4a4a4a;
+    color: #fff;
+    background: linear-gradient(45deg, #2d2d2d, #1a1a1a);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 10px 20px;
+    border-radius: 4px;
+  }
+  .modal-content {
+    background: #1a1a1a;
+    border: 1px solid #333;
+  }
+  .form-control {
+    background: #333;
+    border: 1px solid #444;
+    color: #fff;
+  }
+  .form-control:focus {
+    background: #444;
+    border-color: #555;
+    color: #fff;
+  }
+  .form-group label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+  .form-hint {
+    font-size: 0.85rem;
+    color: #888;
+    margin-top: 0.25rem;
+  }
+
+  .badge-warning {
+    background-color: #ffc107;
+    color: #000;
+    font-size: 0.75rem;
+    vertical-align: super;
+  }
