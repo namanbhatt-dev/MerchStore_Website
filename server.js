@@ -9,7 +9,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'docs')));
 
 const db = mysql.createConnection({
   host: 'localhost',
@@ -29,7 +29,7 @@ const db = mysql.createConnection({
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, 'public', 'images'));
+    cb(null, path.join(__dirname, 'docs', 'images'));
   },
   filename: (req, file, cb) => {
     const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1e9);
@@ -44,7 +44,6 @@ const upload = multer({
 
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -76,10 +75,10 @@ app.get('/debug/user', (req, res) => {
 });
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(__dirname, 'docs', 'index.html'));
 });
 
-app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
+app.use('/images', express.static(path.join(__dirname, 'docs', 'images')));
 
 app.get('/product-types', (req, res) => {
   db.query('SELECT DISTINCT type FROM products', (err, results) => {
@@ -405,7 +404,7 @@ const isAdmin = (req, res, next) => {
 };
 
 app.get('/admin', isAdmin, (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+  res.sendFile(path.join(__dirname, 'docs', 'admin.html'));
 });
 
 app.get('/admin/products', isAdmin, (req, res) => {
@@ -482,7 +481,7 @@ app.put('/admin/products/:id', isAdmin, upload.fields([
   const additionalImages = req.files.additionalImages || [];
   const popular = req.body.popular === '1' ? 1 : 0;
 
-  if (req.files.additionalImages) {
+   if (req.files.additionalImages) {
     const additionalImages = req.files.additionalImages;
     additionalImages.forEach((file) => {
       const imageUrl = `/images/${file.filename}`;
@@ -541,20 +540,20 @@ app.get('/api/notifications', async (req, res) => {
   if (!req.oidc.isAuthenticated()) return res.status(401).json({ error: 'Unauthorized' });
 
   try {
-    const userId = await ensureUserExists(req.oidc.user);
-    db.query(
-      'SELECT id, message, created_at FROM notifications WHERE user_id = ? ORDER BY created_at DESC',
-      [userId],
-      (err, results) => {
-        if (err) {
-          console.error('Error fetching notifications:', err);
-          return res.status(500).json({ error: 'Database error' });
-        }
-        res.json(results);
-      }
-    );
+      const userId = await ensureUserExists(req.oidc.user);
+      db.query(
+          'SELECT id, message, created_at FROM notifications WHERE user_id = ? ORDER BY created_at DESC',
+          [userId],
+          (err, results) => {
+              if (err) {
+                  console.error('Error fetching notifications:', err);
+                  return res.status(500).json({ error: 'Database error' });
+              }
+              res.json(results);
+          }
+      );
   } catch (error) {
-    res.status(500).json({ error: 'Server error' });
+      res.status(500).json({ error: 'Server error' });
   }
 });
 
@@ -562,22 +561,22 @@ app.get('/history', async (req, res) => {
   if (!req.oidc.isAuthenticated()) return res.status(401).json({ error: 'Unauthorized' });
 
   try {
-    const userId = await ensureUserExists(req.oidc.user);
-    db.query(
-      `SELECT p.id, p.name, p.image_url, p.original_price, MAX(bh.viewed_at) as viewed_at 
-       FROM browsing_history bh 
-       JOIN products p ON bh.product_id = p.id 
-       WHERE bh.user_id = ? 
-       GROUP BY bh.product_id 
-       ORDER BY viewed_at DESC`,
-      [userId],
-      (err, results) => {
-        if (err) throw err;
-        res.json(results);
-      }
-    );
+      const userId = await ensureUserExists(req.oidc.user);
+      db.query(
+          `SELECT p.id, p.name, p.image_url, p.original_price, MAX(bh.viewed_at) as viewed_at 
+           FROM browsing_history bh 
+           JOIN products p ON bh.product_id = p.id 
+           WHERE bh.user_id = ? 
+           GROUP BY bh.product_id 
+           ORDER BY viewed_at DESC`,
+          [userId],
+          (err, results) => {
+              if (err) throw err;
+              res.json(results);
+          }
+      );
   } catch (error) {
-    res.status(500).json({ error: 'Server error' });
+      res.status(500).json({ error: 'Server error' });
   }
 });
 
@@ -585,29 +584,29 @@ app.get('/orders1', async (req, res) => {
   if (!req.oidc.isAuthenticated()) return res.status(401).json({ error: 'Unauthorized' });
 
   try {
-    const userId = await ensureUserExists(req.oidc.user);
-    db.query(
-      'SELECT id, total_price, created_at FROM orders WHERE user_id = ? ORDER BY created_at DESC',
-      [userId],
-      (err, results) => {
-        if (err) {
-          console.error('Error fetching orders:', err);
-          return res.status(500).json({ error: 'Database error' });
-        }
-        res.json(results);
-      }
-    );
+      const userId = await ensureUserExists(req.oidc.user);
+      db.query(
+          'SELECT id, total_price, created_at FROM orders WHERE user_id = ? ORDER BY created_at DESC',
+          [userId],
+          (err, results) => {
+              if (err) {
+                  console.error('Error fetching orders:', err);
+                  return res.status(500).json({ error: 'Database error' });
+              }
+              res.json(results);
+          }
+      );
   } catch (error) {
-    console.error('Server error:', error);
-    res.status(500).json({ error: 'Server error' });
+      console.error('Server error:', error);
+      res.status(500).json({ error: 'Server error' });
   }
 });
 
 app.post('/create-pending-order', async (req, res) => {
   if (!req.oidc.isAuthenticated()) return res.status(401).json({ error: 'Unauthorized' });
 
-  const { delivery_address, payment_method } = req.body;
-  if (!delivery_address || !payment_method) return res.status(400).json({ error: 'Delivery address and payment method are required' });
+  const { delivery_address } = req.body;
+  if (!delivery_address) return res.status(400).json({ error: 'Delivery address is required' });
 
   try {
     const userId = await ensureUserExists(req.oidc.user);
@@ -623,10 +622,17 @@ app.post('/create-pending-order', async (req, res) => {
 
     const total = cartItems.reduce((sum, item) => sum + item.original_price * item.quantity, 0);
 
+    const razorpayOrder = await razorpay.orders.create({
+      amount: total * 100,
+      currency: 'INR',
+      receipt: `receipt_${Date.now()}`,
+    });
+
     const [orderResult] = await db.promise().query(
-      'INSERT INTO orders (user_id, total_price, delivery_address, status) VALUES (?, ?, ?, ?)',
-      [userId, total, JSON.stringify(delivery_address), 'pending']
+      'INSERT INTO orders (user_id, total_price, delivery_address, status, razorpay_order_id) VALUES (?, ?, ?, ?, ?)',
+      [userId, total, JSON.stringify(delivery_address), 'pending', razorpayOrder.id]
     );
+
     const orderId = orderResult.insertId;
 
     await db.promise().query(
@@ -636,53 +642,11 @@ app.post('/create-pending-order', async (req, res) => {
 
     await db.promise().query('DELETE FROM carts WHERE user_id = ?', [userId]);
 
-    if (payment_method === 'razorpay') {
-      const razorpayOrder = await razorpay.orders.create({
-        amount: total * 100,
-        currency: 'INR',
-        receipt: `receipt_${orderId}`,
-      });
-      await db.promise().query(
-        'UPDATE orders SET payment_provider = ?, payment_order_id = ? WHERE id = ?',
-        ['razorpay', razorpayOrder.id, orderId]
-      );
-      res.json({
-        payment_method: 'razorpay',
-        order_id: orderId,
-        razorpay_order_id: razorpayOrder.id,
-        total: total,
-      });
-    } else if (payment_method === 'stripe') {
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
-        line_items: cartItems.map(item => ({
-          price_data: {
-            currency: 'inr',
-            product_data: {
-              name: item.name,
-            },
-            unit_amount: Math.round(item.original_price * 100),
-          },
-          quantity: item.quantity,
-        })),
-        mode: 'payment',
-        success_url: `${process.env.BASE_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${process.env.BASE_URL}/payment-cancel`,
-        metadata: {
-          order_id: orderId.toString(),
-        },
-      });
-      await db.promise().query(
-        'UPDATE orders SET payment_provider = ?, payment_order_id = ? WHERE id = ?',
-        ['stripe', session.id, orderId]
-      );
-      res.json({
-        payment_method: 'stripe',
-        session_id: session.id,
-      });
-    } else {
-      return res.status(400).json({ error: 'Invalid payment method' });
-    }
+    res.json({
+      order_id: orderId,
+      razorpay_order_id: razorpayOrder.id,
+      total: total,
+    });
   } catch (error) {
     console.error('Error creating pending order:', error);
     res.status(500).json({ error: 'Server error' });
@@ -696,10 +660,6 @@ app.post('/confirm-order', async (req, res) => {
 
   try {
     const userId = await ensureUserExists(req.oidc.user);
-    const [order] = await db.promise().query('SELECT user_id FROM orders WHERE id = ?', [order_id]);
-    if (order.length === 0 || order[0].user_id !== userId) {
-      return res.status(403).json({ success: false, error: 'Unauthorized' });
-    }
 
     const generatedSignature = crypto
       .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
@@ -711,8 +671,8 @@ app.post('/confirm-order', async (req, res) => {
     }
 
     await db.promise().query(
-      'UPDATE orders SET status = ?, payment_id = ? WHERE id = ?',
-      ['paid', razorpay_payment_id, order_id]
+      'UPDATE orders SET status = ?, razorpay_payment_id = ? WHERE id = ? AND user_id = ?',
+      ['paid', razorpay_payment_id, order_id, userId]
     );
 
     await db.promise().query(
@@ -727,51 +687,15 @@ app.post('/confirm-order', async (req, res) => {
   }
 });
 
-app.get('/payment-success', async (req, res) => {
-  if (!req.oidc.isAuthenticated()) return res.status(401).send('Unauthorized');
-  const sessionId = req.query.session_id;
-  if (!sessionId) return res.status(400).send('Missing session ID');
-
-  try {
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
-    if (session.payment_status === 'paid') {
-      const orderId = session.metadata.order_id;
-      const userId = await ensureUserExists(req.oidc.user);
-      const [order] = await db.promise().query('SELECT user_id FROM orders WHERE id = ?', [orderId]);
-      if (order.length === 0 || order[0].user_id !== userId) {
-        return res.status(403).send('Unauthorized');
-      }
-      await db.promise().query(
-        'UPDATE orders SET status = ?, payment_id = ? WHERE id = ?',
-        ['paid', session.payment_intent, orderId]
-      );
-      await db.promise().query(
-        'INSERT INTO notifications (user_id, message) VALUES (?, ?)',
-        [userId, `Your order #${orderId} has been successfully paid.`]
-      );
-      res.redirect('/orders1');
-    } else {
-      res.send('Payment not successful');
-    }
-  } catch (error) {
-    console.error('Error confirming Stripe payment:', error);
-    res.status(500).send('Server error');
-  }
-});
-
-app.get('/payment-cancel', (req, res) => {
-  res.send('Payment cancelled');
-});
-
 app.get('/contact.html', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'contact.html'));
+  res.sendFile(path.join(__dirname, 'docs', 'contact.html'));
 });
 
 app.get('/checkout.html', (req, res) => {
   if (!req.oidc.isAuthenticated()) {
     return res.redirect('/login');
   }
-  res.sendFile(path.join(__dirname, 'public', 'checkout.html'));
+  res.sendFile(path.join(__dirname, 'docs', 'checkout.html'));
 });
 
 app.post('/api/chat', async (req, res) => {
